@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLIIT CS GPA Calculator</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: rgba(20, 27, 41, 0.74);
+      --panel-border: rgba(255, 255, 255, 0.11);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --danger: #f43f5e;
+      --ok: #10b981;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(99, 102, 241, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(34, 211, 238, 0.16), transparent 45%),
+        var(--bg);
+      padding: 28px 16px 56px;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    header h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: rgba(11, 15, 23, 0.58);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat .value { font-size: 1.75rem; font-weight: 700; margin-top: 4px; }
+
+    .switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(11, 15, 23, 0.65);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: var(--text);
+    }
+
+    select, input, button {
+      font: inherit;
+      color: var(--text);
+      background: rgba(11, 15, 23, 0.75);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-2);
+    }
+
+    button { cursor: pointer; transition: transform 0.08s ease; }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border: none;
+      font-weight: 600;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0 0 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--panel-border);
+      font-size: 0.92rem;
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    td input, td select { width: 100%; padding: 7px 9px; }
+
+    .class-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .class-header h2 { margin: 0; font-size: 1.08rem; }
+
+    .class-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--panel-border);
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+    }
+
+    .class-badge.first {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .class-badge.second-upper {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.4);
+      color: #a5f3fc;
+    }
+
+    .class-badge.second-lower {
+      background: rgba(99, 102, 241, 0.18);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+    }
+
+    .class-badge.pass {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .class-badge.fail {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    .class-list {
+      display: grid;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .class-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+      background: rgba(11, 15, 23, 0.48);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .class-item .range {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .class-item.active {
+      color: var(--text);
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    .class-item.active.fail {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="glass">
+      <h1>SLIIT CS GPA Calculator</h1>
+      <div class="sub">BSc (Hons) in Computer Science · Year 1–4 curriculum with SLIIT grading scale</div>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="label">Cumulative GPA</div>
+        <div class="value" id="cumGpa">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="label">Active Semester GPA</div>
+        <div class="value" id="semGpa">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="label">Graded Credits (Total)</div>
+        <div class="value" id="totalCredits">0</div>
+      </div>
+    </section>
+
+    <section class="glass">
+      <div class="switcher">
+        <div class="seg-group" id="yearTabs" role="tablist" aria-label="Academic Year">
+          <button class="seg-btn" data-year="1">Year 1</button>
+          <button class="seg-btn" data-year="2">Year 2</button>
+          <button class="seg-btn" data-year="3">Year 3</button>
+          <button class="seg-btn" data-year="4">Year 4</button>
+        </div>
+
+        <div class="seg-group" id="semTabs" role="tablist" aria-label="Semester">
+          <button class="seg-btn" data-sem="1">Semester 1</button>
+          <button class="seg-btn" data-sem="2">Semester 2</button>
+        </div>
+
+        <button class="btn-primary" id="addModuleBtn">+ Custom Module</button>
+      </div>
+
+      <p class="note" id="semHint"></p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 42%;">Module</th>
+            <th style="width: 13%;">Credits</th>
+            <th style="width: 31%;">Grade (Marks % · GPA)</th>
+            <th style="width: 14%;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="moduleRows"></tbody>
+      </table>
+    </section>
+
+    <section class="glass">
+      <div class="class-header">
+        <h2>Degree Classification</h2>
+        <span class="class-badge" id="currentClassBadge">Add graded modules to view class</span>
+      </div>
+      <ul class="class-list" id="classList">
+        <li class="class-item" data-tier="first">
+          <span><strong>First Class Honours</strong></span>
+          <span class="range">3.70 and above</span>
+        </li>
+        <li class="class-item" data-tier="second-upper">
+          <span><strong>Second Class Honours (Upper Division)</strong></span>
+          <span class="range">3.30 – 3.69</span>
+        </li>
+        <li class="class-item" data-tier="second-lower">
+          <span><strong>Second Class Honours (Lower Division)</strong></span>
+          <span class="range">3.00 – 3.29</span>
+        </li>
+        <li class="class-item" data-tier="pass">
+          <span><strong>Pass degree</strong></span>
+          <span class="range">2.00 – 2.99</span>
+        </li>
+        <li class="class-item" data-tier="fail">
+          <span><strong>Below pass / Fail</strong> (typically triggers probation rules)</span>
+          <span class="range">Under 2.00</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "sliit_cs_gpa_v2";
+
+    // SLIIT official grading scale
+    const GRADE_SCALE = [
+      { code: "",   label: "Not Graded / Pending",        points: null },
+      { code: "A+", label: "A+ (90–100% · 4.0)",          points: 4.0 },
+      { code: "A",  label: "A  (80–89% · 4.0)",           points: 4.0 },
+      { code: "A-", label: "A- (75–79% · 3.7)",           points: 3.7 },
+      { code: "B+", label: "B+ (70–74% · 3.3)",           points: 3.3 },
+      { code: "B",  label: "B  (65–69% · 3.0)",           points: 3.0 },
+      { code: "B-", label: "B- (60–64% · 2.7)",           points: 2.7 },
+      { code: "C+", label: "C+ (55–59% · 2.3)",           points: 2.3 },
+      { code: "C",  label: "C  (50–54% · 2.0)",           points: 2.0 },
+      { code: "C-", label: "C- (40–49% Fail · 1.7)",      points: 1.7 },
+      { code: "D",  label: "D  (20–39% · 1.2)",           points: 1.2 },
+      { code: "E",  label: "E  (0–19% · 0.0)",            points: 0.0 }
+    ];
+
+    const GRADE_POINTS = Object.fromEntries(GRADE_SCALE.map(g => [g.code, g.points]));
+
+    const CURRICULUM = {
+      1: {
+        1: [
+          "Programming Methodology",
+          "Computational Thinking",
+          "Engineering Mathematics – I",
+          "Discrete Mathematics",
+          "Communication Skills"
+        ],
+        2: [
+          "Computer Organization and Architecture",
+          "Engineering Mathematics – II",
+          "Digital Electronics",
+          "English for Academic Purposes",
+          "Data Structures and Algorithms"
+        ]
+      },
+      2: {
+        1: [
+          "Computer Networks",
+          "Object Oriented Analysis and Design",
+          "Design and Analysis of Algorithms",
+          "Database Management Systems",
+          "Probability and Statistics"
+        ],
+        2: [
+          "Operating Systems",
+          "Programming Paradigms",
+          "Distributed Systems",
+          "Software Engineering",
+          "Human Computer Interaction"
+        ]
+      },
+      3: {
+        1: [
+          "Industry Economics and Management",
+          "Case Study Project",
+          "Advanced Software Engineering",
+          "Professional Skills",
+          "Intelligent Systems",
+          "Parallel Computing"
+        ],
+        2: [
+          "Graphics and Visualization",
+          "Industry Training",
+          "Platform Based Development",
+          "Research Methods"
+        ]
+      },
+      4: {
+        1: [
+          "Research Project",
+          "Machine Learning",
+          "Advanced Mathematics",
+          "Information Security",
+          "Modelling and Simulation of Sciences"
+        ],
+        2: [
+          "Research Project",
+          "Compiler Construction (Elective)",
+          "Image Processing and Computer Vision (Elective)",
+          "Deep Learning (Elective)",
+          "Robotics (Elective)"
+        ]
+      }
+    };
+
+    function createDefaultState() {
+      const terms = {};
+      for (const y of [1, 2, 3, 4]) {
+        terms[y] = {};
+        for (const s of [1, 2]) {
+          terms[y][s] = CURRICULUM[y][s].map(name => ({
+            id: crypto.randomUUID(),
+            name,
+            credits: 3,
+            grade: ""
+          }));
+        }
+      }
+      return { activeYear: 1, activeSem: 1, terms };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.terms || !parsed.terms[1] || !parsed.terms[1][1]) return createDefaultState();
+        return parsed;
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActiveModules() {
+      return state.terms[state.activeYear][state.activeSem];
+    }
+
+    function calcGpa(modules) {
+      let pts = 0;
+      let creds = 0;
+      for (const m of modules) {
+        const cr = Number(m.credits);
+        const gp = GRADE_POINTS[m.grade] ?? null;
+        if (cr > 0 && gp !== null) {
+          pts += cr * gp;
+          creds += cr;
+        }
+      }
+      return { gpa: creds ? pts / creds : 0, credits: creds, points: pts };
+    }
+
+    function allModules() {
+      const list = [];
+      for (const y of [1, 2, 3, 4]) {
+        for (const s of [1, 2]) {
+          list.push(...state.terms[y][s]);
+        }
+      }
+      return list;
+    }
+
+    function getClassification(gpa) {
+      if (gpa >= 3.70) return { tier: "first", label: "First Class Honours" };
+      if (gpa >= 3.30) return { tier: "second-upper", label: "Second Class Honours (Upper Division)" };
+      if (gpa >= 3.00) return { tier: "second-lower", label: "Second Class Honours (Lower Division)" };
+      if (gpa >= 2.00) return { tier: "pass", label: "Pass degree" };
+      return { tier: "fail", label: "Below pass / Fail" };
+    }
+
+    function renderClassification(cumStats) {
+      const badge = document.getElementById("currentClassBadge");
+      const items = document.querySelectorAll("#classList .class-item");
+      items.forEach(el => el.classList.remove("active", "fail"));
+
+      if (cumStats.credits === 0) {
+        badge.textContent = "Add graded modules to view class";
+        badge.className = "class-badge";
+        return;
+      }
+
+      const cls = getClassification(cumStats.gpa);
+      badge.textContent = `${cls.label} (${cumStats.gpa.toFixed(2)})`;
+      badge.className = `class-badge ${cls.tier}`;
+
+      const activeRow = document.querySelector(`#classList .class-item[data-tier="${cls.tier}"]`);
+      if (activeRow) {
+        activeRow.classList.add("active");
+        if (cls.tier === "fail") activeRow.classList.add("fail");
+      }
+    }
+
+    function render() {
+      document.querySelectorAll("#yearTabs .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.year) === state.activeYear);
+      });
+      document.querySelectorAll("#semTabs .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.sem) === state.activeSem);
+      });
+
+      const hint = document.getElementById("semHint");
+      hint.textContent =
+        state.activeYear === 4 && state.activeSem === 2
+          ? "Year 4 Semester 2 includes your electives—leave unselected electives as 'Not Graded / Pending' so they are excluded from GPA."
+          : `Showing Year ${state.activeYear}, Semester ${state.activeSem}. Adjust credits if your cohort's module weighting differs.`;
+
+      const modules = getActiveModules();
+      const tbody = document.getElementById("moduleRows");
+      tbody.innerHTML = modules.map(m => `
+        <tr data-id="${m.id}">
+          <td>
+            <input class="m-name" type="text" value="${escapeHtml(m.name)}" />
+          </td>
+          <td>
+            <input class="m-credits" type="number" step="0.5" min="0" value="${m.credits}" />
+          </td>
+          <td>
+            <select class="m-grade">
+              ${GRADE_SCALE.map(g => `
+                <option value="${g.code}" ${(m.grade ?? "") === g.code ? "selected" : ""}>${g.label}</option>
+              `).join("")}
+            </select>
+          </td>
+          <td>
+            <button class="btn-danger m-del">Remove</button>
+          </td>
+        </tr>
+      `).join("");
+
+      updateStats();
+      saveState();
+    }
+
+    function updateStats() {
+      const semStats = calcGpa(getActiveModules());
+      const cumStats = calcGpa(allModules());
+
+      document.getElementById("semGpa").textContent = semStats.gpa.toFixed(2);
+      document.getElementById("cumGpa").textContent = cumStats.gpa.toFixed(2);
+      document.getElementById("totalCredits").textContent = cumStats.credits.toFixed(1).replace(/\.0$/, "");
+      renderClassification(cumStats);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    document.getElementById("yearTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      state.activeYear = Number(btn.dataset.year);
+      render();
+    });
+
+    document.getElementById("semTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      state.activeSem = Number(btn.dataset.sem);
+      render();
+    });
+
+    document.getElementById("addModuleBtn").addEventListener("click", () => {
+      getActiveModules().push({
+        id: crypto.randomUUID(),
+        name: "",
+        credits: 3,
+        grade: ""
+      });
+      render();
+    });
+
+    document.getElementById("moduleRows").addEventListener("input", e => {
+      const row = e.target.closest("tr");
+      if (!row) return;
+      const mod = getActiveModules().find(m => m.id === row.dataset.id);
+      if (!mod) return;
+
+      if (e.target.classList.contains("m-name")) mod.name = e.target.value;
+      if (e.target.classList.contains("m-credits")) mod.credits = Number(e.target.value);
+      if (e.target.classList.contains("m-grade")) mod.grade = e.target.value;
+
+      updateStats();
+      saveState();
+    });
+
+    document.getElementById("moduleRows").addEventListener("click", e => {
+      if (!e.target.classList.contains("m-del")) return;
+      const row = e.target.closest("tr");
+      const list = getActiveModules();
+      state.terms[state.activeYear][state.activeSem] = list.filter(m => m.id !== row.dataset.id);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
