@@ -1,14 +1,11 @@
-# GPA Calculator
+# SLIIT CS GPA Calculator
 
-A lightweight, zero-backend **GPA Calculator** built with semantic HTML, CSS, and Vanilla JavaScript. It tracks semester and cumulative GPAs, models target GPA scenarios for remaining credits, and persists data locally in the browser via `localStorage` with JSON export/import.
+A simple, browser-based GPA calculator for **SLIIT BSc (Hons) in Computer Science** students. It includes all Year 1–4 modules, uses SLIIT's grading scale, and shows your degree classification in real time.
 
 ## Features
 
-- **Multi-Semester & Cumulative Tracking:** Calculates WGPA of each semester
-- **Zero Dependencies:** Runs directly from a single `index.html` file with no build step, server, or database required.
-
-## Project Structure
-
-```text
-.
-└── index.html    # Self-contained UI, glassmorphism styling, GPA logic, and localStorage state
+- Switch between **Year 1–4** and **Semester 1–2**
+- Pre-loaded SLIIT CS modules (including Year 4 electives)
+- Edit credits, rename modules, or add/remove custom modules
+- Uses SLIIT's official grading scale and degree classification cut-offs
+- Saves your grades automatically in the browser (`localStorage`)
